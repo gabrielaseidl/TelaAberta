@@ -109,4 +109,19 @@ function logout(req, res) {
   res.status(204).end();                     // 204 = sucesso, sem corpo
 }
 
-module.exports = { cadastrar, login, logout };
+// GET /api/auth/me — devolve o usuário logado
+async function me(req, res) {
+  // req.usuario foi preenchido pelo middleware autenticar
+  const { rows } = await pool.query(
+    'SELECT id, nome, email, perfil, criado_em FROM usuarios WHERE id = $1 AND ativo = TRUE',
+    [req.usuario.id]
+  );
+
+  if (rows.length === 0) {
+    throw new ErroHttp(401, 'Usuário não encontrado ou desativado');
+  }
+
+  res.status(200).json(rows[0]);
+}
+
+module.exports = { cadastrar, login, logout, me };
