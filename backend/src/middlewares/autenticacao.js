@@ -20,4 +20,18 @@ function autenticar(req, res, next) {
   next();   // tudo certo: segue para o controller
 }
 
-module.exports = { autenticar };
+// Garante que o usuário logado tem um dos perfis permitidos
+// Uso: autorizar('admin') ou autorizar('organizador', 'admin')
+function autorizar(...perfisPermitidos) {
+  return (req, res, next) => {
+    if (!req.usuario) {
+      throw new ErroHttp(401, 'Você precisa estar logado');
+    }
+    if (!perfisPermitidos.includes(req.usuario.perfil)) {
+      throw new ErroHttp(403, 'Você não tem permissão para acessar este recurso');
+    }
+    next();
+  };
+}
+
+module.exports = { autenticar, autorizar };

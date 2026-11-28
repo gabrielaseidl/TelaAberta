@@ -4,6 +4,7 @@ const pool = require('./db');
 const { rotaNaoEncontrada, tratarErros } = require('./middlewares/erros');
 const authRoutes = require('./routes/auth.routes');
 const cookieParser = require('cookie-parser');
+const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 
@@ -31,6 +32,9 @@ app.get('/api/saude', async (req, res) => {
 
 // Rotas de autenticação: tudo aqui começa com /api/auth
 app.use('/api/auth', authRoutes);
+
+// Rotas de admin: tudo aqui começa com /api/admin
+app.use('/api/admin', adminRoutes);
 
 // Frontend estático
 const pastaFrontend = path.join(__dirname, '..', '..', 'frontend');
