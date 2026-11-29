@@ -16,11 +16,89 @@ const SELECT_EVENTOS = `
 `;
 const AGRUPAR = 'GROUP BY e.id, c.nome, u.nome';
 
+const URL_REGEX = /^https?:\/\/\S+$/i;
+const DATA_ISO_COM_FUSO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+// ---------- Funções auxiliares ----------
+
+// Busca um evento completo pelo id (undefined se não existir)
+async function obterEvento(id) {
+  const { rows } = await pool.query(`${SELECT_EVENTOS} WHERE e.id = $1 ${AGRUPAR}`, [id]);
+  return rows[0];
+}
+
+function textoValido(valor, min, max) {
+  return typeof valor === 'string' && valor.trim().length >= min && valor.trim().length <= max;
+}
+
+// Valida o corpo de criação/edição. Lança 400 com a lista de problemas
+function validarEvento(corpo) {
+  const {
+    titulo, descricao, data_hora, local_nome, endereco, cidade,
+    capacidade, categoria_id, acessibilidade, imagem_url
+  } = corpo ?? {};
+  const erros = [];
+
+  if (!textoValido(titulo, 3, 150))       erros.push('titulo deve ter entre 3 e 150 caracteres');
+  if (!textoValido(descricao, 10, 5000))  erros.push('descricao deve ter entre 10 e 5000 caracteres');
+  if (!textoValido(local_nome, 2, 150))   erros.push('local_nome deve ter entre 2 e 150 caracteres');
+  if (!textoValido(endereco, 2, 200))     erros.push('endereco deve ter entre 2 e 200 caracteres');
+  if (!textoValido(cidade, 2, 100))       erros.push('cidade deve ter entre 2 e 100 caracteres');
+
+  const data = new Date(data_hora);
+  if (typeof data_hora !== 'string' || !DATA_ISO_COM_FUSO.test(data_hora) || isNaN(data)) {
+    erros.push('data_hora deve estar no formato ISO 8601 com fuso (ex: 2026-12-20T19:00:00-03:00)');
+  } else if (data <= new Date()) {
+    erros.push('data_hora deve ser uma data futura');
+  }
+
+  if (!Number.isInteger(capacidade) || capacidade < 1 || capacidade > 10000) {
+    erros.push('capacidade deve ser um número inteiro entre 1 e 10000');
+  }
+  if (!Number.isInteger(categoria_id) || categoria_id < 1 || categoria_id > 2147483647) {
+    erros.push('categoria_id deve ser um número inteiro válido');
+  }
+  if (acessibilidade != null && !textoValido(acessibilidade, 0, 1000)) {
+    erros.push('acessibilidade deve ser um texto de até 1000 caracteres');
+  }
+  if (imagem_url != null && imagem_url !== '' &&
+      (typeof imagem_url !== 'string' || imagem_url.length > 500 || !URL_REGEX.test(imagem_url))) {
+    erros.push('imagem_url deve ser um endereço http(s) válido');
+  }
+
+  if (erros.length > 0) {
+    throw new ErroHttp(400, 'Dados inválidos', erros);
+  }
+
+  // Devolve os dados já "limpos" (sem espaços sobrando, vazios viram null)
+  return {
+    titulo: titulo.trim(),
+    descricao: descricao.trim(),
+    data_hora: data,
+    local_nome: local_nome.trim(),
+    endereco: endereco.trim(),
+    cidade: cidade.trim(),
+    capacidade,
+    categoria_id,
+    acessibilidade: acessibilidade?.trim() || null,
+    imagem_url: imagem_url?.trim() || null
+  };
+}
+
+// 23503 = violação de chave estrangeira (categoria_id que não existe)
+function tratarErroCategoria(erro) {
+  if (erro.code === '23503') {
+    throw new ErroHttp(400, 'Dados inválidos', ['categoria_id não existe']);
+  }
+  throw erro;
+}
+
+// ---------- Endpoints ----------
+
 // GET /api/eventos?busca=&categoria=&cidade=&data=  — pública
 async function listar(req, res) {
   const { busca, categoria, cidade, data } = req.query;
 
-  // Por padrão: só eventos publicados e que ainda não aconteceram
   const condicoes = ["e.status = 'publicado'", 'e.data_hora >= NOW()'];
   const valores = [];
 
@@ -53,20 +131,40 @@ async function listar(req, res) {
   res.status(200).json(rows);
 }
 
-// GET /api/eventos/:id  — pública (mostra qualquer status, para quem tiver o link)
+// GET /api/eventos/:id  — pública
 async function buscarPorId(req, res) {
   const id = lerId(req.params.id);
+  const evento = await obterEvento(id);
 
-  const { rows } = await pool.query(
-    `${SELECT_EVENTOS} WHERE e.id = $1 ${AGRUPAR}`,
-    [id]
-  );
-
-  if (rows.length === 0) {
+  if (!evento) {
     throw new ErroHttp(404, 'Evento não encontrado');
   }
 
-  res.status(200).json(rows[0]);
+  res.status(200).json(evento);
 }
 
-module.exports = { listar, buscarPorId };
+// POST /api/eventos  — organizador ou admin
+async function criar(req, res) {
+  const dados = validarEvento(req.body);
+
+  let novoId;
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO eventos (organizador_id, categoria_id, titulo, descricao, data_hora,
+                            local_nome, endereco, cidade, capacidade, acessibilidade, imagem_url)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+       RETURNING id`,
+      [req.usuario.id, dados.categoria_id, dados.titulo, dados.descricao, dados.data_hora,
+       dados.local_nome, dados.endereco, dados.cidade, dados.capacidade,
+       dados.acessibilidade, dados.imagem_url]
+    );
+    novoId = rows[0].id;
+  } catch (erro) {
+    tratarErroCategoria(erro);
+  }
+
+  // Devolve o evento completo (com nome da categoria, organizador e vagas)
+  res.status(201).json(await obterEvento(novoId));
+}
+
+module.exports = { listar, buscarPorId, criar };
