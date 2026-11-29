@@ -93,6 +93,21 @@ function tratarErroCategoria(erro) {
   throw erro;
 }
 
+// Busca o evento e garante que o usuário pode alterá-lo (dono ou admin)
+// Será reaproveitada para cancelar e excluir (Parte C)
+async function obterEventoParaAlterar(id, usuario) {
+  const evento = await obterEvento(id);
+
+  if (!evento) {
+    throw new ErroHttp(404, 'Evento não encontrado');
+  }
+  if (usuario.perfil !== 'admin' && evento.organizador_id !== usuario.id) {
+    throw new ErroHttp(403, 'Você só pode alterar os seus próprios eventos');
+  }
+
+  return evento;
+}
+
 // ---------- Endpoints ----------
 
 // GET /api/eventos?busca=&categoria=&cidade=&data=  — pública
@@ -162,9 +177,40 @@ async function criar(req, res) {
   } catch (erro) {
     tratarErroCategoria(erro);
   }
-
+  
+  
   // Devolve o evento completo (com nome da categoria, organizador e vagas)
   res.status(201).json(await obterEvento(novoId));
 }
 
-module.exports = { listar, buscarPorId, criar };
+// PUT /api/eventos/:id  — dono do evento ou admin
+async function atualizar(req, res) {
+  const id = lerId(req.params.id);                                   // 400 se id inválido
+  const evento = await obterEventoParaAlterar(id, req.usuario);      // 404 ou 403
+  const dados = validarEvento(req.body);                             // 400 se dados inválidos
+
+  // Regra de negócio: não dá para reduzir a capacidade abaixo do número de inscritos
+  const inscritos = evento.capacidade - evento.vagas_disponiveis;
+  if (dados.capacidade < inscritos) {
+    throw new ErroHttp(409, `A capacidade não pode ser menor que o número de inscritos (${inscritos})`);
+  }
+
+  try {
+    await pool.query(
+      `UPDATE eventos
+          SET categoria_id = $1, titulo = $2, descricao = $3, data_hora = $4,
+              local_nome = $5, endereco = $6, cidade = $7, capacidade = $8,
+              acessibilidade = $9, imagem_url = $10
+        WHERE id = $11`,
+      [dados.categoria_id, dados.titulo, dados.descricao, dados.data_hora,
+       dados.local_nome, dados.endereco, dados.cidade, dados.capacidade,
+       dados.acessibilidade, dados.imagem_url, id]
+    );
+  } catch (erro) {
+    tratarErroCategoria(erro);
+  }
+
+  res.status(200).json(await obterEvento(id));
+}
+
+module.exports = { listar, buscarPorId, criar, atualizar };
