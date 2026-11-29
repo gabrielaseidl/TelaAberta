@@ -18,6 +18,7 @@ const AGRUPAR = 'GROUP BY e.id, c.nome, u.nome';
 
 const URL_REGEX = /^https?:\/\/\S+$/i;
 const DATA_ISO_COM_FUSO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+const STATUS_VALIDOS = ['publicado', 'cancelado', 'encerrado'];
 
 // ---------- Funções auxiliares ----------
 
@@ -213,4 +214,38 @@ async function atualizar(req, res) {
   res.status(200).json(await obterEvento(id));
 }
 
-module.exports = { listar, buscarPorId, criar, atualizar };
+// PATCH /api/eventos/:id/status  — dono do evento ou admin
+async function alterarStatus(req, res) {
+  const id = lerId(req.params.id);
+  const evento = await obterEventoParaAlterar(id, req.usuario);   // 404 ou 403
+  const { status } = req.body ?? {};
+
+  if (!STATUS_VALIDOS.includes(status)) {
+    throw new ErroHttp(400, 'Dados inválidos', ['status deve ser "publicado", "cancelado" ou "encerrado"']);
+  }
+
+  // Não faz sentido "publicar" um evento que já aconteceu
+  if (status === 'publicado' && new Date(evento.data_hora) <= new Date()) {
+    throw new ErroHttp(409, 'Não é possível publicar um evento cuja data já passou');
+  }
+
+  await pool.query('UPDATE eventos SET status = $1 WHERE id = $2', [status, id]);
+  res.status(200).json(await obterEvento(id));
+}
+
+// DELETE /api/eventos/:id  — dono do evento ou admin
+async function excluir(req, res) {
+  const id = lerId(req.params.id);
+  const evento = await obterEventoParaAlterar(id, req.usuario);   // 404 ou 403
+
+  // Organizador não exclui evento com inscritos: deve cancelar. Admin pode (moderação).
+  const inscritos = evento.capacidade - evento.vagas_disponiveis;
+  if (inscritos > 0 && req.usuario.perfil !== 'admin') {
+    throw new ErroHttp(409, `Este evento tem ${inscritos} inscrição(ões) ativa(s). Cancele o evento em vez de excluí-lo.`);
+  }
+
+  await pool.query('DELETE FROM eventos WHERE id = $1', [id]);
+  res.status(204).end();
+}
+
+module.exports = { listar, buscarPorId, criar, atualizar, alterarStatus, excluir };
