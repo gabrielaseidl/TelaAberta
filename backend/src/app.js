@@ -5,6 +5,7 @@ const { rotaNaoEncontrada, tratarErros } = require('./middlewares/erros');
 const authRoutes = require('./routes/auth.routes');
 const cookieParser = require('cookie-parser');
 const adminRoutes = require('./routes/admin.routes');
+const categoriasRoutes = require('./routes/categorias.routes');
 
 const app = express();
 
@@ -35,6 +36,9 @@ app.use('/api/auth', authRoutes);
 
 // Rotas de admin: tudo aqui começa com /api/admin
 app.use('/api/admin', adminRoutes);
+
+// Rotas de categorias: tudo aqui começa com /api/categorias
+app.use('/api/categorias', categoriasRoutes);
 
 // Frontend estático
 const pastaFrontend = path.join(__dirname, '..', '..', 'frontend');
