@@ -46,7 +46,7 @@ a { color: inherit; }
 .destaque h1 {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(2.5rem, 6vw, 4.5rem); /* cresce com a tela, com mínimo e máximo */
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   line-height: 1.05;
   max-width: 14ch;
 }
@@ -72,6 +72,70 @@ a { color: inherit; }
   margin-bottom: 1.5rem;
 }
 .vazio { color: var(--cinza); }
+.vazio.erro { color: var(--vermelho); }
+
+/* Cards de eventos */
+.grade-eventos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--linha);
+  display: flex;
+  flex-direction: column;
+  transition: transform .15s ease;
+}
+.card:hover { transform: translateY(-3px); }
+
+.card-capa {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--grafite);
+  color: var(--creme);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.card-categoria {
+  position: absolute;
+  top: 1rem;
+  left: 1.25rem;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--vermelho);
+}
+.card-dia { font-family: var(--serif); font-size: 3rem; line-height: 1; }
+.card-mes { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+
+.card-corpo {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  flex: 1;
+}
+.card-data {
+  font-size: .8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--vermelho);
+}
+.card h3 { font-family: var(--serif); font-weight: 400; font-size: 1.35rem; line-height: 1.2; }
+.card-local { font-size: .9rem; color: var(--cinza); }
+.card-vagas {
+  margin-top: auto;
+  padding-top: .75rem;
+  border-top: 1px solid var(--linha);
+  font-size: .85rem;
+  font-weight: 500;
+}
+.card-vagas.esgotado { color: var(--vermelho); }
 
 /* Rodapé */
 .rodape {
