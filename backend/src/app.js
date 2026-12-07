@@ -11,6 +11,10 @@ const meRoutes = require('./routes/me.routes');
 
 const app = express();
 
+// No deploy, o Render recebe o HTTPS e repassa para o app por um proxy.
+// Isso faz o Express confiar no proxy para saber que a conexão original era HTTPS.
+app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(cookieParser());
 

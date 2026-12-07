@@ -7,6 +7,8 @@ const bcrypt = require('bcryptjs');
 const pool = require('../src/db');
 
 const SENHA_DEMO = 'senha12345';
+// O admin usa a senha da variável SENHA_ADMIN (se existir), para não ficar com senha pública no site
+const SENHA_ADMIN = process.env.SENHA_ADMIN || SENHA_DEMO;
 const CIDADE = 'São Paulo'; // troque pela sua cidade
 
 const usuariosDemo = [
@@ -78,7 +80,8 @@ async function main() {
   console.log('3/4 Inserindo usuários...');
   const ids = {};
   for (const u of usuariosDemo) {
-    const hash = await bcrypt.hash(SENHA_DEMO, 10);   // um hash (com salt próprio) por usuário
+    const senha = u.perfil === 'admin' ? SENHA_ADMIN : SENHA_DEMO;
+    const hash = await bcrypt.hash(senha, 10);   // um hash (com salt próprio) por usuário
     const { rows } = await pool.query(
       `INSERT INTO usuarios (nome, email, senha_hash, perfil)
        VALUES ($1, $2, $3, $4) RETURNING id`,
@@ -98,8 +101,13 @@ async function main() {
     );
   }
 
-  console.log(`\nBanco recriado! Logins de teste (senha: ${SENHA_DEMO}):`);
-  usuariosDemo.forEach(u => console.log(`  ${u.perfil.padEnd(12)} ${u.email}`));
+  console.log('\nBanco recriado! Logins de teste:');
+  usuariosDemo.forEach(u => {
+    const senha = u.perfil === 'admin' && process.env.SENHA_ADMIN
+      ? '(senha definida em SENHA_ADMIN no .env)'
+      : SENHA_DEMO;
+    console.log(`  ${u.perfil.padEnd(12)} ${u.email.padEnd(28)} ${senha}`);
+  });
 }
 
 main()

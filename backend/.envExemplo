@@ -1,3 +1,7 @@
 PORT=3000
 DATABASE_URL=postgresql://usuario:senha@servidor/banco?sslmode=require
 JWT_SECRET=gere_uma_chave_aleatoria
+# Senha do usuário admin criado pelo npm run db:reset (use uma senha forte)
+SENHA_ADMIN=troque_por_uma_senha_forte
+# Em produção (Render), defina NODE_ENV=production para o cookie exigir HTTPS
+NODE_ENV=development
