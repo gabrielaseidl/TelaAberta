@@ -7,3 +7,5 @@ SENHA_ADMIN=troque_por_uma_senha_forte
 NODE_ENV=development
 # HTTPS local com certificado em backend/certs (true) ou HTTP simples (false)
 HTTPS=false
+# Token de leitura da API do TMDB (themoviedb.org/settings/api) para buscar pôsteres de filmes
+TMDB_TOKEN=cole_aqui_o_api_read_access_token

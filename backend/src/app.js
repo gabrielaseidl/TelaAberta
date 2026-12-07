@@ -8,6 +8,7 @@ const adminRoutes = require('./routes/admin.routes');
 const categoriasRoutes = require('./routes/categorias.routes');
 const eventosRoutes = require('./routes/eventos.routes');
 const meRoutes = require('./routes/me.routes');
+const filmesRoutes = require('./routes/filmes.routes');
 
 const app = express();
 
@@ -51,6 +52,9 @@ app.use('/api/eventos', eventosRoutes);
 
 // Rotas do usuário logado: tudo aqui começa com /api/me
 app.use('/api/me', meRoutes);
+
+// Busca de filmes na API externa do TMDB: tudo aqui começa com /api/filmes
+app.use('/api/filmes', filmesRoutes);
 
 // Frontend estático
 const pastaFrontend = path.join(__dirname, '..', '..', 'frontend');
