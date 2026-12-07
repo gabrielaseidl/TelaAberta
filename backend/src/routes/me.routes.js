@@ -1,6 +1,7 @@
 const { Router } = require('express');
 const { minhasInscricoes } = require('../controllers/inscricoes.controller');
-const { autenticar } = require('../middlewares/autenticacao');
+const { meusEventos } = require('../controllers/eventos.controller');
+const { autenticar, autorizar } = require('../middlewares/autenticacao');
 
 const router = Router();
 
@@ -8,5 +9,6 @@ const router = Router();
 router.use(autenticar);
 
 router.get('/inscricoes', minhasInscricoes);
+router.get('/eventos', autorizar('organizador', 'admin'), meusEventos);
 
 module.exports = router;

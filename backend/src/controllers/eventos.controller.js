@@ -248,4 +248,19 @@ async function excluir(req, res) {
   res.status(204).end();
 }
 
-module.exports = { listar, buscarPorId, criar, atualizar, alterarStatus, excluir, obterEventoParaAlterar };
+// GET /api/me/eventos  — organizador: os próprios eventos; admin: todos (moderação)
+async function meusEventos(req, res) {
+  const ehAdmin = req.usuario.perfil === 'admin';
+
+  const { rows } = await pool.query(
+    `${SELECT_EVENTOS}
+     ${ehAdmin ? '' : 'WHERE e.organizador_id = $1'}
+     ${AGRUPAR}
+     ORDER BY e.data_hora DESC`,
+    ehAdmin ? [] : [req.usuario.id]
+  );
+
+  res.status(200).json(rows);
+}
+
+module.exports = { listar, buscarPorId, criar, atualizar, alterarStatus, excluir, meusEventos, obterEventoParaAlterar };
