@@ -109,6 +109,8 @@ function montarMenu() {
     return;
   }
 
+  menu.append(criarLink('/minhas-inscricoes.html', 'Minhas inscrições'));
+
   const primeiroNome = usuarioAtual.nome.split(' ')[0];
   menu.append(criarElemento('span', 'menu-usuario', `Olá, ${primeiroNome}`));
 
@@ -119,6 +121,16 @@ function montarMenu() {
     window.location.href = '/';
   });
   menu.append(sair);
+}
+
+// Para páginas que exigem login: se não houver sessão, manda para o login e volta depois
+async function exigirLogin() {
+  const usuario = await carregarSessao();
+  if (!usuario) {
+    const voltar = encodeURIComponent(window.location.pathname + window.location.search);
+    window.location.href = `/login.html?voltar=${voltar}`;
+  }
+  return usuario;
 }
 
 // Destino seguro após o login: só caminhos internos (evita redirecionar para outro site)

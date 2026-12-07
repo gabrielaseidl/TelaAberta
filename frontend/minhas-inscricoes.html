@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minhas inscrições · Tela Aberta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <a href="/" class="logo">Tela<span>Aberta</span></a>
+    <nav id="menu" aria-label="Navegação principal">
+      <a href="/#eventos">Programação</a>
+    </nav>
+  </header>
+
+  <main class="pagina-conta">
+    <header class="cabecalho-pagina">
+      <p class="chamada">Minha conta</p>
+      <h1>Minhas inscrições</h1>
+    </header>
+
+    <div id="mensagem" role="alert" hidden></div>
+
+    <section aria-labelledby="titulo-proximas">
+      <h2 id="titulo-proximas">Próximos eventos</h2>
+      <div id="lista-proximas" class="lista-inscricoes">
+        <p class="lista-vazia">Carregando…</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-historico">
+      <h2 id="titulo-historico">Histórico</h2>
+      <div id="lista-historico" class="lista-inscricoes"></div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Tela Aberta · projeto acadêmico de Desenvolvimento Web</p>
+  </footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/minhas-inscricoes.js"></script>
+</body>
+</html>

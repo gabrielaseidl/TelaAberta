@@ -304,6 +304,60 @@ button.botao.botao-secundario {
 .mensagem-erro { background: #fbeceb; border-color: var(--vermelho); color: #8a2119; }
 .mensagem-sucesso { background: #e9f3ec; border-color: #2f7d4a; color: #1f5733; }
 
+/* Páginas da conta (minhas inscrições, painel) */
+.pagina-conta { max-width: 980px; margin: 0 auto; padding: 3rem 5vw 4rem; }
+.cabecalho-pagina h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.1; }
+.cabecalho-pagina .chamada { margin-bottom: .5rem; }
+.pagina-conta h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  border-bottom: 2px solid var(--grafite);
+  padding-bottom: .4rem;
+  margin: 2.5rem 0 1rem;
+}
+.lista-inscricoes { display: flex; flex-direction: column; gap: .75rem; }
+.item-inscricao {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--linha);
+  padding: 1rem 1.25rem;
+}
+.item-data { text-align: center; border-right: 1px solid var(--linha); padding-right: 1rem; }
+.item-data .dia { display: block; font-family: var(--serif); font-size: 2rem; line-height: 1; }
+.item-data .mes { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza); }
+.item-info h3 { font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.2; }
+.item-info h3 a { text-decoration: none; }
+.item-info h3 a:hover { color: var(--vermelho); }
+.item-info p { font-size: .88rem; color: var(--cinza); }
+.item-acoes { display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.etiqueta {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: .2rem .55rem;
+  white-space: nowrap;
+}
+.etiqueta-ok { background: #e9f3ec; color: #1f5733; }
+.etiqueta-alerta { background: #fbeceb; color: #8a2119; }
+.etiqueta-neutro { background: var(--creme); color: var(--cinza); border: 1px solid var(--linha); }
+.botao-texto {
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: .85rem;
+  color: var(--vermelho);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.botao-texto:disabled { opacity: .5; cursor: not-allowed; }
+.lista-vazia { color: var(--cinza); }
+.lista-vazia a { color: var(--vermelho); font-weight: 600; }
+
 /* Tablet */
 @media (max-width: 800px) {
   .evento-corpo { grid-template-columns: 1fr; gap: 2rem; }
@@ -317,4 +371,6 @@ button.botao.botao-secundario {
   .topo nav { justify-content: flex-start; gap: .5rem 1rem; }
   .cartao-form { padding: 1.75rem; }
   .opcoes-perfil { flex-direction: column; }
+  .item-inscricao { grid-template-columns: 56px minmax(0, 1fr); }
+  .item-acoes { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
 }
