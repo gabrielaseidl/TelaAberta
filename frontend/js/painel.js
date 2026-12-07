@@ -5,6 +5,10 @@ const secaoForm = document.getElementById('secao-form');
 const formEvento = document.getElementById('form-evento');
 const mensagemForm = document.getElementById('mensagem-form');
 const secaoInscritos = document.getElementById('secao-inscritos');
+const termoFilme = document.getElementById('termo-filme');
+const resultadosFilme = document.getElementById('resultados-filme');
+const mensagemFilme = document.getElementById('mensagem-filme');
+const previewImagem = document.getElementById('preview-imagem');
 
 let eventoEmEdicao = null;   // null = criando um evento novo
 
@@ -36,6 +40,16 @@ async function iniciarPainel() {
   document.getElementById('botao-novo').addEventListener('click', () => abrirFormulario(null));
   document.getElementById('botao-fechar-form').addEventListener('click', fecharFormulario);
   formEvento.addEventListener('submit', salvarEvento);
+
+  // Busca de filme: botão ou Enter no campo (sem enviar o formulário do evento)
+  document.getElementById('botao-buscar-filme').addEventListener('click', buscarFilmes);
+  termoFilme.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      buscarFilmes();
+    }
+  });
+  formEvento.imagem_url.addEventListener('input', atualizarPreview);
 
   await carregarCategorias();
   await carregarEventos();
@@ -264,9 +278,96 @@ function abrirFormulario(evento) {
     document.getElementById('botao-salvar').textContent = 'Publicar evento';
   }
 
+  // Limpa a busca de filme anterior e mostra a prévia da imagem atual
+  termoFilme.value = '';
+  resultadosFilme.replaceChildren();
+  mensagemFilme.hidden = true;
+  atualizarPreview();
+
   secaoForm.hidden = false;
   secaoForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  formEvento.titulo.focus({ preventScroll: true });
+  termoFilme.focus({ preventScroll: true });
+}
+
+// ---------- Busca de filme (TMDB, através do nosso backend) ----------
+
+// GET /api/filmes/busca?q=...
+async function buscarFilmes() {
+  const termo = termoFilme.value.trim();
+  const botao = document.getElementById('botao-buscar-filme');
+
+  mensagemFilme.hidden = true;
+  botao.disabled = true;
+  resultadosFilme.replaceChildren(criarElemento('p', 'lista-vazia', 'Buscando…'));
+
+  const resposta = await api('GET', `/api/filmes/busca?q=${encodeURIComponent(termo)}`);
+  botao.disabled = false;
+
+  if (!resposta.ok) {
+    // 400 (termo curto), 502 (TMDB fora do ar), 503 (token não configurado)...
+    resultadosFilme.replaceChildren();
+    mostrarMensagem(mensagemFilme, 'erro', mensagemDeErro(resposta));
+    return;
+  }
+
+  if (resposta.dados.length === 0) {
+    resultadosFilme.replaceChildren(criarElemento('p', 'lista-vazia', 'Nenhum filme encontrado com esse nome.'));
+    return;
+  }
+
+  resultadosFilme.replaceChildren(...resposta.dados.map(criarOpcaoFilme));
+}
+
+function criarOpcaoFilme(filme) {
+  const botao = criarElemento('button', 'filme-opcao');
+  botao.type = 'button';
+  botao.title = filme.titulo_original && filme.titulo_original !== filme.titulo
+    ? `${filme.titulo} (${filme.titulo_original})`
+    : filme.titulo;
+
+  const poster = criarElemento('img');
+  poster.src = filme.poster_url;
+  poster.alt = `Pôster: ${filme.titulo}`;
+  poster.loading = 'lazy';
+
+  botao.append(poster, criarElemento('span', null, filme.ano ? `${filme.titulo} (${filme.ano})` : filme.titulo));
+  botao.addEventListener('click', () => escolherFilme(filme, botao));
+  return botao;
+}
+
+// Ao escolher um filme: usa o pôster e preenche o que ainda estiver vazio
+function escolherFilme(filme, botao) {
+  resultadosFilme.querySelectorAll('.selecionado').forEach(el => el.classList.remove('selecionado'));
+  botao.classList.add('selecionado');
+
+  formEvento.imagem_url.value = filme.poster_url;
+
+  if (!formEvento.titulo.value.trim()) {
+    formEvento.titulo.value = `Sessão: ${filme.titulo}`;
+  }
+  if (!formEvento.descricao.value.trim() && filme.sinopse) {
+    formEvento.descricao.value = filme.sinopse;
+  }
+  if (!formEvento.categoria_id.value) {
+    const cinema = [...formEvento.categoria_id.options].find(opcao => opcao.textContent === 'Cinema');
+    if (cinema) formEvento.categoria_id.value = cinema.value;
+  }
+
+  atualizarPreview();
+}
+
+// Mostra uma miniatura da imagem escolhida (ou colada) no formulário
+function atualizarPreview() {
+  const url = formEvento.imagem_url.value.trim();
+  previewImagem.replaceChildren();
+
+  if (/^https?:\/\//i.test(url)) {
+    const imagem = criarElemento('img');
+    imagem.src = url;
+    imagem.alt = 'Prévia da imagem do evento';
+    imagem.addEventListener('error', () => imagem.remove());
+    previewImagem.append(imagem);
+  }
 }
 
 function fecharFormulario() {

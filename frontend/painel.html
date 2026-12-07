@@ -36,6 +36,20 @@
 
       <!-- novalidate: a validação é feita pelo servidor, que devolve as mensagens -->
       <form id="form-evento" class="formulario" novalidate>
+        <!-- Busca de filme no TMDB (via nosso backend): preenche pôster, título e descrição -->
+        <fieldset class="busca-filme">
+          <legend>Sessão de cinema? Busque o filme <small>(opcional)</small></legend>
+          <div class="busca-filme-linha">
+            <input type="search" id="termo-filme" placeholder="Ex.: Central do Brasil" aria-label="Nome do filme">
+            <button type="button" class="botao botao-secundario" id="botao-buscar-filme">Buscar filme</button>
+          </div>
+          <div id="mensagem-filme" role="alert" hidden></div>
+          <div id="resultados-filme" class="resultados-filme"></div>
+          <p class="credito-tmdb">
+            Dados e pôsteres fornecidos pelo <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>.
+          </p>
+        </fieldset>
+
         <label for="titulo">Título</label>
         <input type="text" id="titulo" name="titulo" required>
 
@@ -73,8 +87,9 @@
         <textarea id="acessibilidade" name="acessibilidade" rows="2"
           placeholder="Ex.: acesso para cadeirantes, intérprete de Libras, legendas"></textarea>
 
-        <label for="imagem_url">Imagem de divulgação <small>(endereço da imagem, opcional)</small></label>
+        <label for="imagem_url">Imagem de divulgação <small>(preenchida pela busca de filme, ou cole um endereço)</small></label>
         <input type="url" id="imagem_url" name="imagem_url" placeholder="https://...">
+        <div id="preview-imagem" class="preview-imagem"></div>
 
         <div class="botoes-form">
           <button type="submit" class="botao" id="botao-salvar">Publicar evento</button>

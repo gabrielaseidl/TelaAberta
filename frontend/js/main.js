@@ -7,6 +7,22 @@ function criarCard(evento) {
   const card = criarElemento('article', 'card');
 
   const capa = criarElemento('div', 'card-capa');
+
+  // Com pôster (ex.: escolhido no TMDB): a imagem ocupa a capa inteira
+  if (evento.imagem_url) {
+    const poster = criarElemento('img', 'card-poster');
+    poster.src = evento.imagem_url;
+    poster.alt = '';                 // decorativa: o título já está no card
+    poster.loading = 'lazy';
+    // Se a imagem não carregar, volta para a capa tipográfica
+    poster.addEventListener('error', () => {
+      poster.remove();
+      capa.classList.remove('com-imagem');
+    });
+    capa.classList.add('com-imagem');
+    capa.append(poster);
+  }
+
   capa.append(
     criarElemento('span', 'card-categoria', evento.categoria),
     criarElemento('span', 'card-dia', data.dia),

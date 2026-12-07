@@ -51,26 +51,33 @@ function renderizarEvento(evento, inscrito, aviso) {
   document.title = `${evento.titulo} · Tela Aberta`;
   const data = formatarData(evento.data_hora);
 
-  // --- Topo escuro ---
+  // --- Topo escuro: textos à esquerda, pôster à direita (se houver) ---
   const topo = criarElemento('section', 'evento-topo');
-  topo.append(
+  const textoTopo = criarElemento('div', 'evento-topo-texto');
+  textoTopo.append(
     criarLink('/#eventos', '← Voltar para a programação', 'voltar'),
     criarElemento('p', 'chamada', evento.categoria),
     criarElemento('h1', null, evento.titulo),
     criarElemento('p', 'evento-data', data.extenso)
   );
   if (evento.status !== 'publicado') {
-    topo.append(criarElemento('span', 'selo', evento.status === 'cancelado' ? 'Cancelado' : 'Encerrado'));
+    textoTopo.append(criarElemento('span', 'selo', evento.status === 'cancelado' ? 'Cancelado' : 'Encerrado'));
+  }
+  topo.append(textoTopo);
+
+  if (evento.imagem_url) {
+    const poster = criarElemento('img', 'evento-poster');
+    poster.src = evento.imagem_url;
+    poster.alt = `Pôster: ${evento.titulo}`;
+    poster.addEventListener('error', () => {
+      poster.remove();
+      topo.classList.remove('com-poster');
+    });
+    topo.classList.add('com-poster');
+    topo.append(poster);
   }
 
   const partes = [topo];
-
-  if (evento.imagem_url) {
-    const imagem = criarElemento('img', 'evento-imagem');
-    imagem.src = evento.imagem_url;
-    imagem.alt = `Imagem de divulgação: ${evento.titulo}`;
-    partes.push(imagem);
-  }
 
   // --- Corpo: descrição + caixa lateral ---
   const corpo = criarElemento('div', 'evento-corpo');

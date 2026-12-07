@@ -95,8 +95,8 @@ a { color: inherit; }
 /* Cards de eventos */
 .grade-eventos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1.75rem 1.25rem;
 }
 .card {
   background: #fff;
@@ -107,28 +107,55 @@ a { color: inherit; }
 }
 .card:hover { transform: translateY(-3px); }
 
+/* Capa no formato de pôster (2:3), como num catálogo de filmes */
 .card-capa {
   position: relative;
-  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
   background: var(--grafite);
   color: var(--creme);
-  padding: 1rem 1.25rem;
+  padding: 1rem 1.1rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
 }
+.card-capa > span { position: relative; z-index: 1; }
 .card-categoria {
-  position: absolute;
+  position: absolute !important;
   top: 1rem;
-  left: 1.25rem;
-  font-size: .7rem;
+  left: 1.1rem;
+  font-size: .68rem;
   font-weight: 600;
   letter-spacing: .15em;
   text-transform: uppercase;
   color: var(--vermelho);
 }
-.card-dia { font-family: var(--serif); font-size: 3rem; line-height: 1; }
+.card-dia { font-family: var(--serif); font-size: 3.4rem; line-height: 1; }
 .card-mes { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
+
+/* Quando há pôster: a imagem cobre a capa e a data fica sobre uma sombra discreta */
+.card-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .3s ease;
+}
+.card-capa.com-imagem::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(22, 21, 20, .85) 0%, rgba(22, 21, 20, 0) 45%);
+}
+.card-capa.com-imagem .card-categoria {
+  background: var(--grafite);
+  padding: .2rem .45rem;
+  top: .75rem;
+  left: .75rem;
+}
+.card-capa.com-imagem .card-dia { font-size: 2.4rem; }
+.card-link:hover .card-poster { transform: scale(1.04); }
 
 .card-corpo {
   padding: 1.25rem;
@@ -183,7 +210,69 @@ a { color: inherit; }
   background: var(--vermelho);
   color: #fff;
 }
-.evento-imagem { display: block; width: 100%; max-height: 420px; object-fit: cover; }
+/* Pôster ao lado do título, como na página de um filme */
+.evento-topo.com-poster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 2.5rem;
+  align-items: end;
+}
+.evento-poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 1px solid rgba(244, 239, 230, .15);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+}
+
+/* Busca de filme no painel */
+.busca-filme { border: 1px solid var(--linha); padding: 1rem 1.1rem 1.1rem; background: var(--creme); }
+.formulario .busca-filme { margin-top: 0; margin-bottom: .5rem; }
+.busca-filme legend { padding: 0 .35rem; }
+.busca-filme-linha { display: flex; gap: .5rem; }
+.busca-filme-linha input { flex: 1; background: #fff; }
+.formulario .busca-filme-linha button.botao { margin-top: 0; white-space: nowrap; padding: .7rem 1.1rem; }
+.resultados-filme {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: .75rem;
+}
+.resultados-filme:not(:empty) { margin-top: .9rem; }
+.filme-opcao {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.filme-opcao img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  outline: 3px solid transparent;
+  outline-offset: -3px;
+  transition: outline-color .15s ease;
+}
+.filme-opcao:hover img,
+.filme-opcao:focus-visible img,
+.filme-opcao.selecionado img { outline-color: var(--vermelho); }
+.filme-opcao span { display: block; margin-top: .3rem; font-size: .72rem; line-height: 1.25; }
+.filme-opcao.selecionado span { font-weight: 600; }
+.credito-tmdb { margin-top: .6rem; font-size: .72rem; color: var(--cinza); }
+.credito-tmdb a, .credito-rodape a { color: inherit; font-weight: 600; }
+.preview-imagem img {
+  display: block;
+  width: 96px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  margin-top: .5rem;
+  border: 1px solid var(--linha);
+}
+.credito-rodape { flex-basis: 100%; font-size: .72rem; }
 .evento-corpo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -409,6 +498,7 @@ button.botao.botao-secundario {
 @media (max-width: 800px) {
   .evento-corpo { grid-template-columns: 1fr; gap: 2rem; }
   .evento-info { position: static; }
+  .evento-topo.com-poster { grid-template-columns: minmax(0, 1fr) 150px; gap: 1.5rem; }
 }
 
 /* Celular */
@@ -422,5 +512,11 @@ button.botao.botao-secundario {
   .item-acoes { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .acoes-linha { justify-content: flex-start; }
   .grade-campos { grid-template-columns: 1fr; }
+  .grade-eventos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem .75rem; }
+  .card-corpo { padding: .9rem; }
+  .card h3 { font-size: 1.1rem; }
+  .evento-topo.com-poster { grid-template-columns: 1fr; }
+  .evento-poster { width: 140px; order: -1; }
+  .busca-filme-linha { flex-direction: column; }
   .painel-form, .painel-inscritos { padding: 1.5rem; }
 }
