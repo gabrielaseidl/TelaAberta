@@ -10,7 +10,8 @@ const DUAS_HORAS_MS = 2 * 60 * 60 * 1000;
 
 const OPCOES_COOKIE = {
   httpOnly: true,                                  // JS da página não lê o cookie
-  secure: process.env.NODE_ENV === 'production',   // só HTTPS no deploy
+  // Cookie só trafega por HTTPS: no deploy (production) ou no HTTPS local
+  secure: process.env.NODE_ENV === 'production' || process.env.HTTPS === 'true',
   sameSite: 'lax'
 };
 

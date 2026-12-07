@@ -6,6 +6,10 @@ node_modules/
 .env.*
 !.env.example
 
+# Certificado HTTPS local: a chave privada NUNCA pode ir para o GitHub
+certs/
+*.pem
+
 # Logs e temporários
 *.log
 npm-debug.log*
