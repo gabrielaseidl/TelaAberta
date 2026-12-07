@@ -25,12 +25,16 @@ function daquiA(dias, hora) {
   return data;
 }
 
+// Pôsteres obtidos pela busca de filmes (API do TMDB)
+const POSTER = 'https://image.tmdb.org/t/p/w500';
+
 const eventosDemo = [
   {
-    categoria: 'Cinema', titulo: 'Cineclube: Clássicos do Cinema Novo',
-    descricao: 'Exibição gratuita seguida de roda de conversa sobre o movimento que transformou o cinema brasileiro.',
+    categoria: 'Cinema', titulo: 'Cineclube: Deus e o Diabo na Terra do Sol',
+    descricao: 'Clássico do Cinema Novo de Glauber Rocha (1964), seguido de roda de conversa sobre o movimento que transformou o cinema brasileiro.',
     data: daquiA(5, 19), local: 'Auditório da Biblioteca Municipal', endereco: 'Rua das Flores, 120',
-    capacidade: 80, acessibilidade: 'Acesso para cadeirantes. Sessão com legendas.', status: 'publicado'
+    capacidade: 80, acessibilidade: 'Acesso para cadeirantes. Sessão com legendas.', status: 'publicado',
+    poster: `${POSTER}/vBSTJhHcVq5zffTudQ7jMG9vDwI.jpg`
   },
   {
     categoria: 'Oficinas', titulo: 'Oficina de Roteiro para Curtas',
@@ -63,10 +67,39 @@ const eventosDemo = [
     capacidade: 60, acessibilidade: null, status: 'encerrado'
   },
   {
-    categoria: 'Cinema', titulo: 'Sessão ao Ar Livre: Animações',
-    descricao: 'Sessão de animações no parque. Cancelada por previsão de chuva.',
+    categoria: 'Cinema', titulo: 'Sessão ao Ar Livre: O Menino e o Mundo',
+    descricao: 'Animação brasileira indicada ao Oscar, exibida no gramado do parque. Cancelada por previsão de chuva.',
     data: daquiA(4, 18), local: 'Parque Municipal', endereco: 'Gramado principal',
-    capacidade: 200, acessibilidade: null, status: 'cancelado'
+    capacidade: 200, acessibilidade: null, status: 'cancelado',
+    poster: `${POSTER}/pNdqVuROes4tdWSbHPu4sKnmlaJ.jpg`
+  },
+  {
+    categoria: 'Cinema', titulo: 'Sessão: Central do Brasil',
+    descricao: 'O filme de Walter Salles (1998) que rendeu a Fernanda Montenegro a indicação ao Oscar de Melhor Atriz, em sessão gratuita com debate.',
+    data: daquiA(3, 19), local: 'Cine Teatro Municipal', endereco: 'Rua XV de Novembro, 200',
+    capacidade: 120, acessibilidade: 'Acesso para cadeirantes e audiodescrição.', status: 'publicado',
+    poster: `${POSTER}/qfyWFhUhqeNRU9HmCaBDAxVKRZ9.jpg`
+  },
+  {
+    categoria: 'Cinema', titulo: 'Cinema na Praça: Bacurau',
+    descricao: 'Exibição ao ar livre do filme de Kleber Mendonça Filho e Juliano Dornelles (2019), premiado em Cannes.',
+    data: daquiA(7, 20), local: 'Praça Central', endereco: 'Praça da Matriz, s/n',
+    capacidade: 200, acessibilidade: 'Área reservada para pessoas com deficiência.', status: 'publicado',
+    poster: `${POSTER}/qvmLAVqNB5TbGUa9QqQvXiFC4UR.jpg`
+  },
+  {
+    categoria: 'Cinema', titulo: 'Cineclube: Ainda Estou Aqui',
+    descricao: 'Sessão do filme de Walter Salles (2024), vencedor do Oscar de Melhor Filme Internacional, com conversa sobre memória e ditadura.',
+    data: daquiA(9, 19), local: 'Auditório da Biblioteca Municipal', endereco: 'Rua das Flores, 120',
+    capacidade: 80, acessibilidade: 'Sessão com legendas.', status: 'publicado',
+    poster: `${POSTER}/zNAw7jK8bwCK56rIW676pdgkwhd.jpg`
+  },
+  {
+    categoria: 'Cinema', titulo: 'Sessão Universitária: Cidade de Deus',
+    descricao: 'Exibição do filme de Fernando Meirelles e Kátia Lund (2002) no cine da universidade, seguida de conversa com estudantes de cinema.',
+    data: daquiA(11, 19), local: 'Cine Universitário', endereco: 'Campus Central, Bloco B',
+    capacidade: 60, acessibilidade: null, status: 'publicado',
+    poster: `${POSTER}/gfnXixcGC060QcG6JPxN6AMdVsq.jpg`
   }
 ];
 
@@ -94,10 +127,10 @@ async function main() {
   for (const e of eventosDemo) {
     await pool.query(
       `INSERT INTO eventos (organizador_id, categoria_id, titulo, descricao, data_hora,
-                            local_nome, endereco, cidade, capacidade, acessibilidade, status)
-       VALUES ($1, (SELECT id FROM categorias WHERE nome = $2), $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+                            local_nome, endereco, cidade, capacidade, acessibilidade, status, imagem_url)
+       VALUES ($1, (SELECT id FROM categorias WHERE nome = $2), $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
       [ids.organizador, e.categoria, e.titulo, e.descricao, e.data,
-       e.local, e.endereco, CIDADE, e.capacidade, e.acessibilidade, e.status]
+       e.local, e.endereco, CIDADE, e.capacidade, e.acessibilidade, e.status, e.poster || null]
     );
   }
 
