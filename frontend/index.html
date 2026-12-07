@@ -6,7 +6,7 @@
   <title>Tela Aberta: cultura gratuita perto de você</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -18,25 +18,28 @@
   </header>
 
   <main>
-    <section class="destaque">
-      <p class="chamada">Sessões gratuitas · Cinema · Cultura</p>
-      <h1>A cultura da cidade, de portas abertas.</h1>
-      <p class="descricao">
-        Descubra sessões de cinema, oficinas, leituras e apresentações
-        gratuitas perto de você.
-      </p>
-      <a href="#eventos" class="botao">Ver programação</a>
-    </section>
+    <!-- Abertura curta: a programação aparece logo abaixo, sem precisar rolar -->
+    <header class="abertura">
+      <h1>Programação gratuita</h1>
+      <p>A cultura da cidade, de portas abertas. Cinema, oficinas, leituras e apresentações sem custo, perto de você.</p>
+    </header>
 
-    <section id="eventos" class="eventos">
-      <h2>Programação</h2>
-        <p id="mensagem-eventos" class="vazio">Carregando programação…</p>
-        <div id="lista-eventos" class="grade-eventos"></div>
+    <section id="eventos" class="eventos" aria-label="Eventos">
+      <!-- Filtros: cada mudança chama GET /api/eventos com a query string correspondente -->
+      <form id="filtros" class="filtros" role="search">
+        <input type="search" name="busca" placeholder="Buscar pelo nome do evento" aria-label="Buscar pelo nome do evento">
+        <input type="search" name="cidade" placeholder="Cidade" aria-label="Filtrar por cidade">
+        <input type="date" name="data" aria-label="Filtrar por data">
+      </form>
+      <div id="categorias" class="categorias" role="group" aria-label="Filtrar por categoria"></div>
+
+      <p id="mensagem-eventos" class="vazio">Carregando programação…</p>
+      <div id="lista-eventos" class="grade-eventos"></div>
     </section>
   </main>
 
   <footer class="rodape">
-    <p>Tela Aberta · projeto acadêmico de Desenvolvimento Web</p>
+    <p>Tela Aberta, projeto acadêmico de Desenvolvimento Web.</p>
     <p id="status-api" class="status">Verificando conexão com a API…</p>
     <p class="credito-rodape">
       Pôsteres e dados de filmes: <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>.

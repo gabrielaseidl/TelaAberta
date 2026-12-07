@@ -97,7 +97,7 @@ function renderizarEvento(evento, inscrito, aviso) {
   const info = criarElemento('aside', 'evento-info');
   const lista = criarElemento('dl');
   adicionarInfo(lista, 'Quando', data.extenso);
-  adicionarInfo(lista, 'Onde', evento.local_nome, `${evento.endereco} · ${evento.cidade}`);
+  adicionarInfo(lista, 'Onde', evento.local_nome, `${evento.endereco}, ${evento.cidade}`);
   adicionarInfo(lista, 'Organização', evento.organizador);
 
   const vagas = evento.vagas_disponiveis;
@@ -136,20 +136,22 @@ function criarAreaInscricao(evento, inscrito, aviso) {
     area.append(criarElemento('p', 'aviso', 'Este evento foi cancelado pela organização.'));
   } else if (evento.status === 'encerrado' || jaPassou) {
     area.append(criarElemento('p', 'aviso', 'Este evento já aconteceu.'));
-  } else if (!usuarioAtual) {
-    // Não logado: manda para o login e volta para cá depois
-    const voltar = encodeURIComponent(window.location.pathname + window.location.search);
-    area.append(criarLink(`/login.html?voltar=${voltar}`, 'Entre para se inscrever', 'botao botao-bloco'));
   } else if (inscrito) {
+    // Já inscrito: pode cancelar (mesmo que o evento esteja lotado)
     area.append(criarElemento('p', 'confirmado', '✓ Você está inscrito(a) neste evento'));
     const botao = criarBotao('Cancelar inscrição', 'botao botao-bloco botao-secundario');
     botao.addEventListener('click', () => executarAcao(botao, mensagem, 'DELETE', evento.id,
       'Inscrição cancelada. Sua vaga foi liberada.'));
     area.append(botao);
   } else if (evento.vagas_disponiveis <= 0) {
+    // Lotado: vale para todo mundo, logado ou não
     const botao = criarBotao('Esgotado', 'botao botao-bloco');
     botao.disabled = true;
     area.append(botao);
+  } else if (!usuarioAtual) {
+    // Não logado: manda para o login e volta para cá depois
+    const voltar = encodeURIComponent(window.location.pathname + window.location.search);
+    area.append(criarLink(`/login.html?voltar=${voltar}`, 'Entre para se inscrever', 'botao botao-bloco'));
   } else {
     const botao = criarBotao('Quero me inscrever', 'botao botao-bloco');
     botao.addEventListener('click', () => executarAcao(botao, mensagem, 'POST', evento.id,

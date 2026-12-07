@@ -110,7 +110,7 @@ function criarItemEvento(evento) {
   titulo.append(criarLink(`/evento.html?id=${evento.id}`, evento.titulo));
   info.append(
     titulo,
-    criarElemento('p', null, `${evento.categoria} · ${data.completo} · ${evento.local_nome}`),
+    criarElemento('p', null, `${evento.categoria}, ${data.completo}. ${evento.local_nome}`),
     criarElemento('p', null, `${inscritos} de ${evento.capacidade} vagas preenchidas`)
   );
   if (usuarioAtual.perfil === 'admin') {

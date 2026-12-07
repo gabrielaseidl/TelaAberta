@@ -34,8 +34,8 @@ function criarItem(inscricao, situacao) {
   titulo.append(criarLink(`/evento.html?id=${inscricao.evento_id}`, inscricao.titulo));
   info.append(
     titulo,
-    criarElemento('p', null, `${inscricao.local_nome} · ${inscricao.cidade}`),
-    criarElemento('p', null, `${inscricao.categoria} · ${data.completo}`)
+    criarElemento('p', null, `${inscricao.local_nome}, ${inscricao.cidade}`),
+    criarElemento('p', null, `${inscricao.categoria}, ${data.completo}`)
   );
 
   const acoes = criarElemento('div', 'item-acoes');
