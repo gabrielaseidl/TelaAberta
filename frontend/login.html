@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar · Tela Aberta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <a href="/" class="logo">Tela<span>Aberta</span></a>
+    <nav id="menu" aria-label="Navegação principal">
+      <a href="/#eventos">Programação</a>
+    </nav>
+  </header>
+
+  <main class="pagina-form">
+    <section class="cartao-form">
+      <h1>Entrar</h1>
+      <p class="subtitulo">Acesse sua conta para se inscrever nos eventos.</p>
+
+      <div id="mensagem" role="alert" hidden></div>
+
+      <!-- novalidate: a validação é feita pelo servidor, que devolve as mensagens -->
+      <form id="form-login" class="formulario" novalidate>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
+
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+
+        <button type="submit" class="botao">Entrar</button>
+      </form>
+
+      <p class="rodape-form">Ainda não tem conta? <a href="/cadastro.html">Crie uma agora</a></p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Tela Aberta · projeto acadêmico de Desenvolvimento Web</p>
+  </footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,26 +1,5 @@
-// ---------- Utilitários ----------
-
-// Cria um elemento HTML com classe e texto (sempre via textContent: seguro contra XSS)
-function criarElemento(tag, classe, texto) {
-  const elemento = document.createElement(tag);
-  if (classe) elemento.className = classe;
-  if (texto !== undefined) elemento.textContent = texto;
-  return elemento;
-}
-
-// Converte a data ISO da API em partes legíveis em português
-function formatarData(iso) {
-  const data = new Date(iso);
-  return {
-    dia: data.toLocaleDateString('pt-BR', { day: '2-digit' }),
-    mes: data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''),
-    completo: data.toLocaleString('pt-BR', {
-      weekday: 'long', hour: '2-digit', minute: '2-digit'
-    })
-  };
-}
-
-// ---------- Programação ----------
+// Página inicial: programação de eventos
+// (usa api, criarElemento, formatarData e carregarSessao do comum.js)
 
 // Monta o card de um evento
 function criarCard(evento) {
@@ -58,40 +37,38 @@ async function carregarEventos() {
   const lista = document.getElementById('lista-eventos');
   const mensagem = document.getElementById('mensagem-eventos');
 
-  try {
-    const resposta = await fetch('/api/eventos');
-    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+  const resposta = await api('GET', '/api/eventos');
 
-    const eventos = await resposta.json();
-
-    if (eventos.length === 0) {
-      mensagem.textContent = 'Nenhum evento programado no momento.';
-      return;
-    }
-
-    mensagem.hidden = true;
-    eventos.forEach(evento => lista.append(criarCard(evento)));
-  } catch (erro) {
+  if (!resposta.ok) {
     mensagem.textContent = 'Não foi possível carregar a programação. Tente novamente mais tarde.';
     mensagem.classList.add('erro');
+    return;
   }
+
+  const eventos = resposta.dados;
+  if (eventos.length === 0) {
+    mensagem.textContent = 'Nenhum evento programado no momento.';
+    return;
+  }
+
+  mensagem.hidden = true;
+  eventos.forEach(evento => lista.append(criarCard(evento)));
 }
 
-// ---------- Status da API (rodapé) ----------
-
+// Status da API no rodapé
 async function verificarApi() {
   const elemento = document.getElementById('status-api');
-  try {
-    const resposta = await fetch('/api/saude');
-    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
-    const dados = await resposta.json();
-    elemento.textContent = `● ${dados.mensagem}`;
+  const resposta = await api('GET', '/api/saude');
+
+  if (resposta.ok) {
+    elemento.textContent = `● ${resposta.dados.mensagem}`;
     elemento.classList.add('ok');
-  } catch (erro) {
+  } else {
     elemento.textContent = '● Não foi possível conectar à API';
     elemento.classList.add('erro');
   }
 }
 
+carregarSessao();
 carregarEventos();
 verificarApi();
