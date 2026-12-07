@@ -358,6 +358,53 @@ button.botao.botao-secundario {
 .lista-vazia { color: var(--cinza); }
 .lista-vazia a { color: var(--vermelho); font-weight: 600; }
 
+/* Painel do organizador */
+.cabecalho-com-acao {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.cabecalho-com-acao .subtitulo { margin-bottom: 0; }
+.painel-form,
+.painel-inscritos {
+  background: #fff;
+  border: 1px solid var(--linha);
+  padding: 2rem;
+  margin-top: 2rem;
+}
+.painel-form h2,
+.painel-inscritos h2 { margin-top: 0; }
+.grade-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.campo { display: flex; flex-direction: column; gap: .35rem; }
+.formulario textarea { resize: vertical; }
+.botoes-form { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.4rem; }
+.formulario .botoes-form button.botao { margin-top: 0; }
+.acoes-linha { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem .9rem; }
+.botao-texto.neutro { color: var(--grafite); }
+.cabecalho-inscritos {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 2px solid var(--grafite);
+  padding-bottom: .4rem;
+}
+.cabecalho-inscritos h2 { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.cabecalho-inscritos + .lista-vazia { margin-top: .75rem; }
+.tabela-rolagem { overflow-x: auto; }
+.tabela-inscritos { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 1rem; }
+.tabela-inscritos th,
+.tabela-inscritos td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--linha); }
+.tabela-inscritos th {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--cinza);
+}
+
 /* Tablet */
 @media (max-width: 800px) {
   .evento-corpo { grid-template-columns: 1fr; gap: 2rem; }
@@ -372,5 +419,8 @@ button.botao.botao-secundario {
   .cartao-form { padding: 1.75rem; }
   .opcoes-perfil { flex-direction: column; }
   .item-inscricao { grid-template-columns: 56px minmax(0, 1fr); }
-  .item-acoes { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+  .item-acoes { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .acoes-linha { justify-content: flex-start; }
+  .grade-campos { grid-template-columns: 1fr; }
+  .painel-form, .painel-inscritos { padding: 1.5rem; }
 }

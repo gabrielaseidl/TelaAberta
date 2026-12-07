@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel · Tela Aberta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <a href="/" class="logo">Tela<span>Aberta</span></a>
+    <nav id="menu" aria-label="Navegação principal">
+      <a href="/#eventos">Programação</a>
+    </nav>
+  </header>
+
+  <main class="pagina-conta" id="conteudo-painel">
+    <header class="cabecalho-pagina cabecalho-com-acao">
+      <div>
+        <p class="chamada" id="chamada-painel">Organização</p>
+        <h1 id="titulo-painel">Painel do organizador</h1>
+        <p class="subtitulo" id="subtitulo-painel">Crie e gerencie os seus eventos.</p>
+      </div>
+      <button type="button" id="botao-novo" class="botao">+ Novo evento</button>
+    </header>
+
+    <div id="mensagem" role="alert" hidden></div>
+
+    <!-- Formulário de criar/editar (fica escondido até ser aberto) -->
+    <section id="secao-form" class="painel-form" aria-labelledby="titulo-form" hidden>
+      <h2 id="titulo-form">Novo evento</h2>
+      <div id="mensagem-form" role="alert" hidden></div>
+
+      <!-- novalidate: a validação é feita pelo servidor, que devolve as mensagens -->
+      <form id="form-evento" class="formulario" novalidate>
+        <label for="titulo">Título</label>
+        <input type="text" id="titulo" name="titulo" required>
+
+        <div class="grade-campos">
+          <div class="campo">
+            <label for="categoria_id">Categoria</label>
+            <select id="categoria_id" name="categoria_id" required></select>
+          </div>
+          <div class="campo">
+            <label for="data_hora">Data e horário</label>
+            <input type="datetime-local" id="data_hora" name="data_hora" required>
+          </div>
+          <div class="campo">
+            <label for="local_nome">Local</label>
+            <input type="text" id="local_nome" name="local_nome" placeholder="Ex.: Biblioteca Municipal" required>
+          </div>
+          <div class="campo">
+            <label for="capacidade">Vagas</label>
+            <input type="number" id="capacidade" name="capacidade" min="1" max="10000" required>
+          </div>
+          <div class="campo">
+            <label for="endereco">Endereço</label>
+            <input type="text" id="endereco" name="endereco" required>
+          </div>
+          <div class="campo">
+            <label for="cidade">Cidade</label>
+            <input type="text" id="cidade" name="cidade" required>
+          </div>
+        </div>
+
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" name="descricao" rows="5" required></textarea>
+
+        <label for="acessibilidade">Acessibilidade <small>(opcional)</small></label>
+        <textarea id="acessibilidade" name="acessibilidade" rows="2"
+          placeholder="Ex.: acesso para cadeirantes, intérprete de Libras, legendas"></textarea>
+
+        <label for="imagem_url">Imagem de divulgação <small>(endereço da imagem, opcional)</small></label>
+        <input type="url" id="imagem_url" name="imagem_url" placeholder="https://...">
+
+        <div class="botoes-form">
+          <button type="submit" class="botao" id="botao-salvar">Publicar evento</button>
+          <button type="button" class="botao botao-secundario" id="botao-fechar-form">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Lista de inscritos de um evento (aparece ao clicar em "Inscritos") -->
+    <section id="secao-inscritos" class="painel-inscritos" aria-live="polite" hidden></section>
+
+    <section aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista">Meus eventos</h2>
+      <div id="lista-eventos" class="lista-inscricoes">
+        <p class="lista-vazia">Carregando…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Tela Aberta · projeto acadêmico de Desenvolvimento Web</p>
+  </footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/painel.js"></script>
+</body>
+</html>

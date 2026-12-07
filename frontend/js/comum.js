@@ -110,6 +110,9 @@ function montarMenu() {
   }
 
   menu.append(criarLink('/minhas-inscricoes.html', 'Minhas inscrições'));
+  if (['organizador', 'admin'].includes(usuarioAtual.perfil)) {
+    menu.append(criarLink('/painel.html', 'Painel'));
+  }
 
   const primeiroNome = usuarioAtual.nome.split(' ')[0];
   menu.append(criarElemento('span', 'menu-usuario', `Olá, ${primeiroNome}`));
