@@ -29,7 +29,12 @@ function criarCard(evento) {
   corpo.append(elementoVagas);
 
   card.append(capa, corpo);
-  return card;
+
+  // O card inteiro é um link para a página do evento
+  const link = criarLink(`/evento.html?id=${evento.id}`, undefined, 'card-link');
+  link.setAttribute('aria-label', `${evento.titulo}, ${data.completo}`);
+  link.append(card);
+  return link;
 }
 
 // Busca os eventos na API e insere os cards na página
