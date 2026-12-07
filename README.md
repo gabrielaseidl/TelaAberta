@@ -42,7 +42,7 @@ A plataforma permite que o público **descubra eventos e se inscreva**, e que or
 |---|---|
 | **Visitante** | Ver a programação e os detalhes de cada evento |
 | **Participante** (`usuario`) | Criar conta, entrar e sair, inscrever-se e cancelar inscrições, ver "Minhas inscrições" com o histórico |
-| **Organizador** (`organizador`) | Tudo o que o participante faz, mais criar, editar, cancelar e excluir os **próprios** eventos e ver a lista de inscritos |
+| **Organizador** (`organizador`) | Tudo o que o participante faz, mais criar, editar, cancelar e excluir os **próprios** eventos, ver a lista de inscritos e **buscar o filme no catálogo do TMDB** para usar o pôster na sessão |
 | **Administrador** (`admin`) | Moderar **todos** os eventos, gerenciar categorias e listar usuários |
 
 Regras de negócio das inscrições:
@@ -64,6 +64,7 @@ Regras de negócio das inscrições:
 | Sessão | `jsonwebtoken` + `cookie-parser` | JWT assinado, guardado em cookie `httpOnly` |
 | Configuração | `dotenv` | Segredos ficam no `.env`, fora do Git |
 | HTTPS | módulo `https` do Node + certificado gerado com `openssl` | Cumpre o requisito de HTTPS com certificado local |
+| API externa | [TMDB](https://www.themoviedb.org) (The Movie Database), via `fetch` nativo do Node | Pôsteres e sinopses dos filmes exibidos nas sessões de cinema |
 
 ## 4. Arquitetura
 
@@ -80,7 +81,11 @@ Servidor Node.js + Express
       │  SQL parametrizado (biblioteca pg)
       ▼
 PostgreSQL (Neon)
+
+Servidor Express ──(HTTPS + token no cabeçalho)──► API do TMDB   (só na busca de filmes)
 ```
+
+**Integração com API externa (TMDB).** Na criação de uma sessão de cinema, o painel chama `GET /api/filmes/busca?q=...` no **nosso** backend, que consulta o TMDB e devolve só o necessário (título, ano, sinopse e endereço do pôster). O token do TMDB fica no `.env` do servidor e nunca chega ao navegador. Se ficasse no JavaScript da página, qualquer pessoa poderia copiá-lo. O endereço do pôster escolhido é salvo na coluna `imagem_url` do evento, e a home mostra a programação como uma grade de pôsteres. Eventos sem pôster (oficinas, teatro, música) usam uma capa tipográfica com a data.
 
 O mesmo servidor entrega o frontend e a API, então os dois ficam no **mesmo domínio**. Por isso não há problemas de CORS, e o cookie de autenticação é enviado automaticamente pelo navegador.
 
@@ -152,6 +157,7 @@ Todas as rotas começam com `/api`. Os corpos de requisição e resposta são JS
 | PUT | `/api/categorias/:id` | admin | 200, 400, 401, 403, 404, 409 |
 | DELETE | `/api/categorias/:id` | admin | 204, 401, 403, 404, 409 |
 | GET | `/api/admin/usuarios` | admin | 200, 401, 403 |
+| GET | `/api/filmes/busca?q=` | organizador, admin | 200, 400, 401, 403, 502, 503 |
 | GET | `/api/saude` | público | 200, 500 |
 
 ### Exemplos
@@ -215,6 +221,8 @@ HTTP/1.1 409 Conflict
 | **404 Not Found** | Recurso ou rota da API inexistente |
 | **409 Conflict** | Conflito com o estado atual (email já cadastrado, inscrição duplicada, evento lotado ou encerrado, categoria em uso, excluir evento com inscritos) |
 | **500 Internal Server Error** | Erro inesperado: registrado no terminal e respondido com mensagem genérica |
+| **502 Bad Gateway** | O nosso servidor está bem, mas a API externa (TMDB) falhou, recusou o token ou demorou mais de 5 segundos |
+| **503 Service Unavailable** | Busca de filmes indisponível porque o `TMDB_TOKEN` não está configurado |
 
 Todos os erros passam por um **middleware central** (`backend/src/middlewares/erros.js`) e têm o mesmo formato: `{ "erro": "...", "detalhes": [...] }`.
 
@@ -298,6 +306,7 @@ Edite o `backend/.env`:
 | `SENHA_ADMIN` | Senha da conta admin criada pelo `db:reset` |
 | `NODE_ENV` | `development` (local) ou `production` (deploy) |
 | `HTTPS` | `true` para HTTPS local, `false` para HTTP |
+| `TMDB_TOKEN` | *API Read Access Token* do TMDB (gratuito para uso não comercial em [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)). Sem ele, o site funciona normalmente; só a busca de filmes responde 503 |
 
 ```bash
 # 4. Criar as tabelas e os dados de exemplo (ATENÇÃO: apaga os dados atuais)
@@ -342,6 +351,8 @@ Os testes foram feitos manualmente, com `curl` no terminal e pelo navegador (Dev
 
 **Frontend:** mensagens de erro e sucesso em todos os formulários, menu de acordo com a sessão, redirecionamento para o login e volta para a página de origem, card "Esgotado", páginas de "não encontrado" e layout responsivo no celular.
 
+**API externa (TMDB):** busca real (200, com pôsteres); termo curto (400); sem login (401); participante (403); token ausente (503); token recusado e TMDB indisponível (502, simulados); escolher o filme preenche pôster, título, categoria e sinopse; imagem que não carrega volta para a capa tipográfica.
+
 **HTTPS:** o servidor responde apenas em `https://localhost:3000`; o certificado é RSA 2048, SHA-256, válido para `localhost` e `127.0.0.1`; o cookie `token` tem `HttpOnly`, `Secure` e `SameSite=Lax`.
 
 ## 13. Estrutura de pastas
@@ -375,3 +386,7 @@ TelaAberta/
 ├── docs/                       # imagens da documentação
 └── README.md
 ```
+
+## Créditos
+
+Pôsteres e dados de filmes fornecidos pelo [TMDB](https://www.themoviedb.org). Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
