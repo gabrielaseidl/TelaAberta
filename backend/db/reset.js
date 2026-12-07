@@ -34,7 +34,8 @@ const eventosDemo = [
     descricao: 'Clássico do Cinema Novo de Glauber Rocha (1964), seguido de roda de conversa sobre o movimento que transformou o cinema brasileiro.',
     data: daquiA(5, 19), local: 'Auditório da Biblioteca Municipal', endereco: 'Rua das Flores, 120',
     capacidade: 80, acessibilidade: 'Acesso para cadeirantes. Sessão com legendas.', status: 'publicado',
-    poster: `${POSTER}/vBSTJhHcVq5zffTudQ7jMG9vDwI.jpg`
+    poster: `${POSTER}/vBSTJhHcVq5zffTudQ7jMG9vDwI.jpg`,
+    filme: { busca: 'Deus e o Diabo na Terra do Sol', ano: 1964 }
   },
   {
     categoria: 'Oficinas', titulo: 'Oficina de Roteiro para Curtas',
@@ -71,37 +72,62 @@ const eventosDemo = [
     descricao: 'Animação brasileira indicada ao Oscar, exibida no gramado do parque. Cancelada por previsão de chuva.',
     data: daquiA(4, 18), local: 'Parque Municipal', endereco: 'Gramado principal',
     capacidade: 200, acessibilidade: null, status: 'cancelado',
-    poster: `${POSTER}/pNdqVuROes4tdWSbHPu4sKnmlaJ.jpg`
+    poster: `${POSTER}/pNdqVuROes4tdWSbHPu4sKnmlaJ.jpg`,
+    filme: { busca: 'O Menino e o Mundo', ano: 2014 }
   },
   {
     categoria: 'Cinema', titulo: 'Sessão: Central do Brasil',
     descricao: 'O filme de Walter Salles (1998) que rendeu a Fernanda Montenegro a indicação ao Oscar de Melhor Atriz, em sessão gratuita com debate.',
     data: daquiA(3, 19), local: 'Cine Teatro Municipal', endereco: 'Rua XV de Novembro, 200',
     capacidade: 120, acessibilidade: 'Acesso para cadeirantes e audiodescrição.', status: 'publicado',
-    poster: `${POSTER}/qfyWFhUhqeNRU9HmCaBDAxVKRZ9.jpg`
+    poster: `${POSTER}/qfyWFhUhqeNRU9HmCaBDAxVKRZ9.jpg`,
+    filme: { busca: 'Central do Brasil', ano: 1998 }
   },
   {
     categoria: 'Cinema', titulo: 'Cinema na Praça: Bacurau',
     descricao: 'Exibição ao ar livre do filme de Kleber Mendonça Filho e Juliano Dornelles (2019), premiado em Cannes.',
     data: daquiA(7, 20), local: 'Praça Central', endereco: 'Praça da Matriz, s/n',
     capacidade: 200, acessibilidade: 'Área reservada para pessoas com deficiência.', status: 'publicado',
-    poster: `${POSTER}/qvmLAVqNB5TbGUa9QqQvXiFC4UR.jpg`
+    poster: `${POSTER}/qvmLAVqNB5TbGUa9QqQvXiFC4UR.jpg`,
+    filme: { busca: 'Bacurau', ano: 2019 }
   },
   {
     categoria: 'Cinema', titulo: 'Cineclube: Ainda Estou Aqui',
     descricao: 'Sessão do filme de Walter Salles (2024), vencedor do Oscar de Melhor Filme Internacional, com conversa sobre memória e ditadura.',
     data: daquiA(9, 19), local: 'Auditório da Biblioteca Municipal', endereco: 'Rua das Flores, 120',
     capacidade: 80, acessibilidade: 'Sessão com legendas.', status: 'publicado',
-    poster: `${POSTER}/zNAw7jK8bwCK56rIW676pdgkwhd.jpg`
+    poster: `${POSTER}/zNAw7jK8bwCK56rIW676pdgkwhd.jpg`,
+    filme: { busca: 'Ainda Estou Aqui', ano: 2024 }
   },
   {
     categoria: 'Cinema', titulo: 'Sessão Universitária: Cidade de Deus',
     descricao: 'Exibição do filme de Fernando Meirelles e Kátia Lund (2002) no cine da universidade, seguida de conversa com estudantes de cinema.',
     data: daquiA(11, 19), local: 'Cine Universitário', endereco: 'Campus Central, Bloco B',
     capacidade: 60, acessibilidade: null, status: 'publicado',
-    poster: `${POSTER}/gfnXixcGC060QcG6JPxN6AMdVsq.jpg`
+    poster: `${POSTER}/gfnXixcGC060QcG6JPxN6AMdVsq.jpg`,
+    filme: { busca: 'Cidade de Deus', ano: 2002 }
   }
 ];
+
+// Busca a sinopse oficial do filme no TMDB (em português).
+// Se não houver TMDB_TOKEN ou o TMDB não responder, devolve null e o seed segue sem ela.
+async function buscarSinopse(filme) {
+  if (!process.env.TMDB_TOKEN) return null;
+  try {
+    const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(filme.busca)}&language=pt-BR&include_adult=false`;
+    const resposta = await fetch(url, {
+      headers: { Authorization: `Bearer ${process.env.TMDB_TOKEN}`, Accept: 'application/json' },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!resposta.ok) return null;
+    const { results } = await resposta.json();
+    // Prefere o resultado do ano certo (evita pegar outro filme com o mesmo nome)
+    const escolhido = results.find(r => r.release_date?.startsWith(String(filme.ano))) || results[0];
+    return escolhido?.overview || null;
+  } catch {
+    return null;
+  }
+}
 
 async function main() {
   console.log('1/4 Criando tabelas...');
@@ -124,7 +150,17 @@ async function main() {
   }
 
   console.log('4/4 Inserindo eventos...');
+  let sinopsesEncontradas = 0;
   for (const e of eventosDemo) {
+    // Sessões de cinema: sinopse do TMDB + a informação da sessão
+    if (e.filme) {
+      const sinopse = await buscarSinopse(e.filme);
+      if (sinopse) {
+        e.descricao = `${sinopse}\n\n${e.descricao}`;
+        sinopsesEncontradas++;
+      }
+    }
+
     await pool.query(
       `INSERT INTO eventos (organizador_id, categoria_id, titulo, descricao, data_hora,
                             local_nome, endereco, cidade, capacidade, acessibilidade, status, imagem_url)
@@ -133,6 +169,10 @@ async function main() {
        e.local, e.endereco, CIDADE, e.capacidade, e.acessibilidade, e.status, e.poster || null]
     );
   }
+
+  const totalFilmes = eventosDemo.filter(e => e.filme).length;
+  console.log(`    Sinopses do TMDB: ${sinopsesEncontradas} de ${totalFilmes}` +
+    (sinopsesEncontradas < totalFilmes ? ' (sem TMDB_TOKEN ou sem conexão: usando descrições curtas)' : ''));
 
   console.log('\nBanco recriado! Logins de teste:');
   usuariosDemo.forEach(u => {
