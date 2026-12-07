@@ -248,4 +248,4 @@ async function excluir(req, res) {
   res.status(204).end();
 }
 
-module.exports = { listar, buscarPorId, criar, atualizar, alterarStatus, excluir };
+module.exports = { listar, buscarPorId, criar, atualizar, alterarStatus, excluir, obterEventoParaAlterar };
