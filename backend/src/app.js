@@ -7,6 +7,7 @@ const cookieParser = require('cookie-parser');
 const adminRoutes = require('./routes/admin.routes');
 const categoriasRoutes = require('./routes/categorias.routes');
 const eventosRoutes = require('./routes/eventos.routes');
+const meRoutes = require('./routes/me.routes');
 
 const app = express();
 
@@ -43,6 +44,9 @@ app.use('/api/categorias', categoriasRoutes);
 
 // Rotas de eventos: tudo aqui começa com /api/eventos
 app.use('/api/eventos', eventosRoutes);
+
+// Rotas do usuário logado: tudo aqui começa com /api/me
+app.use('/api/me', meRoutes);
 
 // Frontend estático
 const pastaFrontend = path.join(__dirname, '..', '..', 'frontend');
