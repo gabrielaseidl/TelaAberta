@@ -339,7 +339,20 @@ As datas dos eventos de exemplo são calculadas a partir do dia em que o `db:res
 
 ## 12. Testes realizados
 
-Os testes foram feitos manualmente, com `curl` no terminal e pelo navegador (DevTools → Network). Os principais cenários:
+### Testes automatizados
+
+A API tem **27 testes automatizados** com [Jest](https://jestjs.io) e [Supertest](https://github.com/ladjs/supertest), em [`backend/tests/api.test.js`](backend/tests/api.test.js). O Supertest faz requisições HTTP direto ao `app.js`, sem precisar ligar o servidor. Por isso o projeto separa o `app.js` (configuração) do `server.js` (inicialização).
+
+```bash
+cd backend
+npm test
+```
+
+Os testes cobrem rotas públicas (200, 400, 404), autenticação (201, 400, 401, 409, cookie `HttpOnly`, senha guardada com hash bcrypt), permissões por perfil (403) e o ciclo completo de evento e inscrição (201, 401, 409 duplicada, 409 lotado, 204, 404). Eles usam o banco configurado no `.env`, criam usuários com email `jest.*@teste.com` e apagam tudo o que criaram ao final.
+
+### Testes manuais
+
+Também foram feitos testes manuais, com `curl` no terminal e pelo navegador (DevTools → Network). Os principais cenários:
 
 **Autenticação:** cadastro válido (201), email repetido (409), dados inválidos (400), tentativa de cadastro como admin (400); login correto (200, cookie com `HttpOnly` e `Secure`), senha errada (401), email inexistente (401, mesma mensagem); `/me` sem login (401), com token falso (401) e depois do logout (401).
 
@@ -372,6 +385,7 @@ TelaAberta/
 │   │   ├── controllers/        # lógica de cada endpoint
 │   │   ├── middlewares/        # autenticacao.js (401/403), erros.js
 │   │   └── utils/              # ErroHttp, validacao
+│   ├── tests/                  # testes automatizados (Jest + Supertest)
 │   ├── certs/                  # certificado HTTPS local (fora do Git)
 │   ├── .envExemplo             # modelo de configuração, sem segredos
 │   └── package.json
