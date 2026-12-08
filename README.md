@@ -4,6 +4,9 @@ Plataforma web de democratização do acesso à cultura, com foco na divulgaçã
 
 Projeto acadêmico da disciplina de **Desenvolvimento Web** (Ciência da Computação), A2.
 
+**Acesse online:** [https://telaaberta.onrender.com](https://telaaberta.onrender.com)
+*(hospedagem gratuita: depois de 15 minutos sem acesso, o primeiro carregamento pode levar cerca de 1 minuto)*
+
 ---
 
 ## Sumário
@@ -257,7 +260,9 @@ A aplicação roda em **HTTPS com certificado local autoassinado**, gerado com o
 
 **Como o HTTPS protege a comunicação:** o certificado contém a chave pública do servidor. No *handshake* TLS, navegador e servidor usam essa chave para combinar uma chave de sessão. A partir daí, todo o tráfego é criptografado, inclusive a senha digitada no login e o cookie com o JWT. Como o certificado é autoassinado, o navegador avisa que não reconhece o emissor, mas a criptografia é a mesma. Em produção, o certificado seria assinado por uma autoridade certificadora (como a Let's Encrypt).
 
-O `app.js` também tem `app.set('trust proxy', 1)`, o que permite publicar a aplicação atrás de um proxy reverso com TLS (como o Render) sem mudar o código.
+### Deploy público com HTTPS
+
+A aplicação também está publicada no **Render**: [https://telaaberta.onrender.com](https://telaaberta.onrender.com). Lá, o certificado TLS é emitido e renovado pela própria plataforma. O proxy do Render recebe a conexão HTTPS e repassa para o Express, e quem acessa por `http://` é redirecionado para `https://`. Por isso o `app.js` tem `app.set('trust proxy', 1)`, e no deploy as variáveis são `NODE_ENV=production` (o cookie exige HTTPS), `DATABASE_URL`, `JWT_SECRET` e `TMDB_TOKEN`, sem `HTTPS` e sem `PORT` (o Render define a porta). Cada `git push` na branch `main` gera um novo deploy automaticamente.
 
 ## 10. Segurança e validação
 
